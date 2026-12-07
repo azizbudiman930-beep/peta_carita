@@ -116,80 +116,324 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 3. Peta Master Plan & Zonasi (Terhubung Langsung ke Google Drive)
-  const mapFiles = {
-    ilustrasi: {
-      src: 'https://drive.google.com/thumbnail?id=12iy6aUthdPmXYDzCrvEdaALjzvdaXRO0&sz=w1600',
-      caption: '<strong>Visualisasi Optimalisasi Ruang Laut dalam PETA CARITA:</strong> Integrasi perikanan tangkap (bagan apung, rumpon), wisata bahari (ponton wisata, snorkeling), perlindungan terumbu karang (54% kategori baik), perikanan budidaya, dan pelestarian lamun.'
-    },
-    kkprl: {
-      src: 'https://drive.google.com/thumbnail?id=117Kh9cop0ihMwlpbrUswJVHIJB_FaOyi&sz=w1600',
-      caption: '<strong>Peta Wilayah Perencanaan & Usulan KKPRL (3,19 Ha):</strong> Delineasi penyesuaian izin KKPRL LPRL Serang dari 17,31 Ha menjadi 3,19 Ha yang difokuskan untuk ponton wisata apung, transplantasi terumbu karang, dan rehabilitasi padang lamun.'
-    },
-    wisata: {
-      src: 'https://drive.google.com/thumbnail?id=1u6bsPnnpZlogP5rPpimj4FO-GbbJqGK6&sz=w1600',
-      caption: '<strong>Peta Zonasi Wisata Bahari (Skala 1:5.000):</strong> Pembagian koridor zona wisata Scuba Diving (4,70 Ha), zona Snorkeling (4,62 Ha), dan zona pemanfaatan umum tambat boat wisata (4,24 Ha).'
-    },
-    karang: {
-      src: 'https://drive.google.com/thumbnail?id=16p4pv1uekmLDMFWwruyD7ZA4WlqqF1Ac&sz=w1600',
-      caption: '<strong>Peta Sebaran Ekosistem Terumbu Karang Sukarame:</strong> Kondisi tutupan karang hidup mencapai 54% (kategori baik) dengan konsolidasi penanaman 3.195 bibit karang hasil kolaborasi multipihak.'
-    },
-    lamun: {
-      src: 'https://drive.google.com/thumbnail?id=1rLOBlgXsMkAfDORkL4O9S1KUVk3EffDa&sz=w1600',
-      caption: '<strong>Peta Sebaran Ekosistem Padang Lamun (1,08 Ha):</strong> Alokasi zona perlindungan dan rehabilitasi padang lamun perairan dangkal sebagai habitat asuhan biota laut dan penyimpan karbon biru pesisir.'
-    }
-  };
+  // 3. Peta Interaktif Satu Kanvas (Membaca POINT_X & POINT_Y + Menggabungkan Titik per ORIG_FID)
+  const mapEl = document.getElementById('interactiveMap');
+  const layerGroups = {};
+  let map = null;
 
-  const activeMapImg = document.getElementById('activeMapImg');
-  const activeMapCaption = document.getElementById('activeMapCaption');
-  const mapSwitchTabs = document.querySelectorAll('#mapSwitchTabs .map-pill');
-
-  function setMapView(key) {
-    const info = mapFiles[key];
-    if (!info || !activeMapImg) return;
-
-    mapSwitchTabs.forEach(tab => {
-      tab.classList.toggle('active', tab.dataset.map === key);
+  if (mapEl && typeof L !== 'undefined') {
+    map = L.map('interactiveMap', {
+      center: [-6.2948, 105.8322],
+      zoom: 16,
+      scrollWheelZoom: true
     });
 
-    activeMapImg.src = info.src;
-    if (activeMapCaption) activeMapCaption.innerHTML = info.caption;
+    const esriSatelit = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri &mdash; LPRL Serang | PETA CARITA',
+        maxZoom: 19
+      }
+    ).addTo(map);
+
+    const osmMap = L.tileLayer(
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }
+    );
+
+    async function fetchFirstAvailable(paths) {
+      for (const path of paths) {
+        try {
+          const res = await fetch(path);
+          if (res.ok) return await res.json();
+        } catch (e) {}
+      }
+      throw new Error('File tidak ditemukan: ' + paths.join(', '));
+    }
+
+    // Fungsi Konversi: Membaca POINT_X & POINT_Y (WGS84), lalu mengelompokkan titik
+    // berdasarkan ORIG_FID untuk membentuk Garis & Bidang Poligon Tertutup!
+    function bangunPoligonDariPointXY(rawData, defaultLabel) {
+      if (!rawData || !Array.isArray(rawData.features)) return rawData;
+
+      const isPointCollection = rawData.features.some(
+        f => f.geometry && f.geometry.type === 'Point'
+      );
+
+      // Jika sudah berbentuk Polygon WGS84 biasa (seperti siteplan_kkprl.json), langsung kembalikan
+      if (!isPointCollection) return rawData;
+
+      // Kelompokkan titik berdasarkan ORIG_FID (agar multi-poligon tidak saling menyilang)
+      const groupsByOrigId = {};
+      rawData.features.forEach((f, idx) => {
+        const p = f.properties || {};
+        const groupKey = p.ORIG_FID !== undefined ? String(p.ORIG_FID) : '0';
+
+        // Ambil koordinat derajat WGS84 dari POINT_X / POINT_Y, atau fallback ke geometry.coordinates jika sudah derajat
+        let lon = Number(p.POINT_X);
+        let lat = Number(p.POINT_Y);
+        if (isNaN(lon) || isNaN(lat)) {
+          const c = f.geometry.coordinates;
+          if (Math.abs(c[0]) <= 180 && Math.abs(c[1]) <= 90) {
+            lon = c[0];
+            lat = c[1];
+          }
+        }
+
+        if (!isNaN(lon) && !isNaN(lat)) {
+          if (!groupsByOrigId[groupKey]) {
+            groupsByOrigId[groupKey] = {
+              props: p,
+              ring: []
+            };
+          }
+          groupsByOrigId[groupKey].ring.push([lon, lat]);
+        }
+      });
+
+      const newFeatures = [];
+      Object.keys(groupsByOrigId).forEach(gKey => {
+        const item = groupsByOrigId[gKey];
+        const ring = item.ring;
+        if (ring.length >= 3) {
+          const first = ring[0];
+          const last = ring[ring.length - 1];
+          if (first[0] !== last[0] || first[1] !== last[1]) {
+            ring.push([first[0], first[1]]);
+          }
+          newFeatures.push({
+            type: 'Feature',
+            properties: {
+              ...item.props,
+              Zona: item.props.Zona_1 || item.props.Zona || defaultLabel
+            },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [ring]
+            }
+          });
+        }
+      });
+
+      return {
+        type: 'FeatureCollection',
+        features: newFeatures
+      };
+    }
+
+    function loadZonaJson(key, candidatePaths, fillColor, borderColor, defaultLabel, categoryTitle = 'Zonasi Kawasan Sukarame', isDashed = false) {
+      const group = L.layerGroup().addTo(map);
+      layerGroups[key] = group;
+
+      fetchFirstAvailable(candidatePaths)
+        .then(rawData => {
+          const geoData = bangunPoligonDariPointXY(rawData, defaultLabel);
+
+          const geoLayer = L.geoJSON(geoData, {
+            filter: feature => {
+              if (feature.properties && feature.properties.luas !== undefined && Number(feature.properties.luas) === 0) {
+                return false;
+              }
+              return true;
+            },
+            style: {
+              fillColor: fillColor,
+              weight: isDashed ? 2.5 : 2.2,
+              opacity: 1,
+              color: borderColor,
+              dashArray: isDashed ? '6, 5' : null,
+              fillOpacity: isDashed ? 0.42 : 0.48
+            },
+            onEachFeature: (feature, layer) => {
+              const p = feature.properties || {};
+              const zona = p.Zona_1 || p.Zona || defaultLabel;
+              const subzona = (p.Subzona && p.Subzona.trim() !== '') ? p.Subzona : zona;
+              const luas = p.luas_ha_1 || p.Luas_ha || p.Luas || p.luas || 0;
+
+              const infoLuasHtml = Number(luas) > 0
+                ? `<p style="margin: 3px 0; font-size: 13px;"><strong>Luas Poligon:</strong> ${Number(luas).toFixed(3)} Ha</p>`
+                : '';
+
+              layer.bindPopup(`
+                <div style="font-family: 'Plus Jakarta Sans', sans-serif; min-width: 220px; line-height: 1.55;">
+                  <h4 style="margin: 0 0 6px 0; color: #003b73; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; font-size: 14px;">
+                    ${categoryTitle}
+                  </h4>
+                  <p style="margin: 3px 0; font-size: 13px;"><strong>Zona / Kegiatan:</strong> ${zona}</p>
+                  <p style="margin: 3px 0; font-size: 13px;"><strong>Keterangan:</strong> ${subzona}</p>
+                  ${infoLuasHtml}
+                </div>
+              `);
+
+              layer.on({
+                mouseover: e => e.target.setStyle({ weight: 4, color: '#ffffff', fillOpacity: 0.75 }),
+                mouseout: e => geoLayer.resetStyle(e.target)
+              });
+            }
+          });
+          group.addLayer(geoLayer);
+        })
+        .catch(err => console.warn(err.message));
+
+      return group;
+    }
+
+    // A. Muat 5 Layer Zonasi Kawasan (17,31 Ha)
+    const lyrInti = loadZonaJson(
+      'inti',
+      ['data/zona_inti.json', 'zona_inti.json'],
+      '#ef4444', '#fca5a5', 'Zona Inti (2,68 Ha)'
+    );
+    const lyrDiving = loadZonaJson(
+      'diving',
+      ['data/zona_wisata_scuba_diving.json', 'zona_wisata_scuba_diving.json'],
+      '#0284c7', '#7dd3fc', 'Zona Wisata Scuba Diving (4,70 Ha)'
+    );
+    const lyrSnorkeling = loadZonaJson(
+      'snorkeling',
+      ['data/zona_wisata_snorkeling.json', 'zona_wisata_snorkeling.json'],
+      '#eab308', '#fef08a', 'Zona Wisata Snorkeling (4,62 Ha)'
+    );
+    const lyrLamun = loadZonaJson(
+      'lamun',
+      ['data/zona_rehabilitasi_lamun.json', 'zona_rehabilitasi_lamun.json'],
+      '#15803d', '#86efac', 'Zona Rehabilitasi Lamun (1,07 Ha)'
+    );
+    const lyrUmum = loadZonaJson(
+      'umum',
+      ['data/zona_pemanfaatan_umum.json', 'zona_pemanfaatan_umum.json'],
+      '#ea580c', '#fdba74', 'Zona Pemanfaatan Umum (4,24 Ha)'
+    );
+
+    // B. Muat 4 Layer Detail Usulan KKPRL Baru + Batas Siteplan KKPRL (3,19 Ha)
+    const lyrPonton = loadZonaJson(
+      'ponton',
+      ['data/ponton_wisata.json', 'ponton_wisata.json'],
+      '#ec4899', '#fbcfe8', 'Ponton Wisata (Usulan KKPRL)', 'Usulan KKPRL LPRL Serang', true
+    );
+    const lyrRehabLamunKkprl = loadZonaJson(
+      'rehab_lamun_kkprl',
+      ['data/rehabilitasi_lamun.json', 'rehabilitasi_lamun.json'],
+      '#22c55e', '#bbf7d0', 'Rehabilitasi Lamun (Usulan KKPRL)', 'Usulan KKPRL LPRL Serang', true
+    );
+    const lyrRumpon = loadZonaJson(
+      'rumpon',
+      ['data/rumpon_apartemen_ikan.json', 'rumpon_apartemen_ikan.json'],
+      '#8b5cf6', '#ddd6fe', 'Rumpon Apartemen Ikan (Usulan KKPRL)', 'Usulan KKPRL LPRL Serang', true
+    );
+    const lyrTransplantasi = loadZonaJson(
+      'transplantasi',
+      ['data/transplantasi_karang.json', 'transplantasi_karang.json'],
+      '#00e5ff', '#ffffff', 'Transplantasi Karang (Usulan KKPRL)', 'Usulan KKPRL LPRL Serang', true
+    );
+    const lyrSiteplanKkprl = loadZonaJson(
+      'siteplan_kkprl',
+      ['data/siteplan_kkprl.json', 'siteplan_kkprl.json'],
+      '#06b6d4', '#cffafe', 'Batas Siteplan KKPRL (3,19 Ha)', 'Usulan KKPRL LPRL Serang', true
+    );
+
+    // Kontrol Layer di Pojok Kanan Atas Peta
+    L.control.layers(
+      {
+        'Citra Satelit (Esri)': esriSatelit,
+        'Peta Jalan (OSM)': osmMap
+      },
+      {
+        'Zona Inti (2,68 Ha)': lyrInti,
+        'Wisata Scuba Diving (4,70 Ha)': lyrDiving,
+        'Wisata Snorkeling (4,62 Ha)': lyrSnorkeling,
+        'Rehabilitasi Lamun (1,07 Ha)': lyrLamun,
+        'Pemanfaatan Umum (4,24 Ha)': lyrUmum,
+        'KKPRL: Ponton Wisata': lyrPonton,
+        'KKPRL: Rehabilitasi Lamun': lyrRehabLamunKkprl,
+        'KKPRL: Rumpon Apartemen Ikan': lyrRumpon,
+        'KKPRL: Transplantasi Karang': lyrTransplantasi,
+        'Batas Total KKPRL (3,19 Ha)': lyrSiteplanKkprl
+      },
+      { collapsed: true }
+    ).addTo(map);
+
+    // Legenda Peta di Pojok Kiri Bawah
+    const legend = L.control({ position: 'bottomleft' });
+    legend.onAdd = () => {
+      const div = L.DomUtil.create('div', 'info legend');
+      div.style.background = 'rgba(255, 255, 255, 0.96)';
+      div.style.padding = '10px 14px';
+      div.style.borderRadius = '10px';
+      div.style.boxShadow = '0 4px 14px rgba(0,0,0,0.18)';
+      div.style.fontSize = '11.5px';
+      div.style.lineHeight = '1.6';
+      div.style.color = '#0f172a';
+
+      const items = [
+        { label: 'Zona Inti (2,68 Ha)', color: '#ef4444' },
+        { label: 'Wisata Scuba Diving (4,70 Ha)', color: '#0284c7' },
+        { label: 'Wisata Snorkeling (4,62 Ha)', color: '#eab308' },
+        { label: 'Rehabilitasi Lamun (1,07 Ha)', color: '#15803d' },
+        { label: 'Pemanfaatan Umum (4,24 Ha)', color: '#ea580c' },
+        { label: 'KKPRL: Ponton Wisata', color: '#ec4899' },
+        { label: 'KKPRL: Rumpon Apartemen Ikan', color: '#8b5cf6' },
+        { label: 'KKPRL: Transplantasi Karang', color: '#00e5ff' },
+        { label: 'KKPRL: Rehabilitasi Lamun', color: '#22c55e' }
+      ];
+
+      let html = '<strong style="display:block; margin-bottom:4px; color:#003b73;">Keterangan Zona & KKPRL</strong>';
+      items.forEach(item => {
+        html += `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:12px; height:12px; background:${item.color}; border:1px solid #475569; display:inline-block; border-radius:3px;"></span>
+            <span>${item.label}</span>
+          </div>
+        `;
+      });
+      div.innerHTML = html;
+      return div;
+    };
+    legend.addTo(map);
+
+    setTimeout(() => map.invalidateSize(), 350);
   }
 
-  mapSwitchTabs.forEach(tab => {
-    tab.addEventListener('click', () => setMapView(tab.dataset.map));
-  });
-
+  // Interaksi Panel Samping Kanan (Menyoroti Zona di Peta)
   const zoneDetails = {
+    all: {
+      title: 'Seluruh Zonasi Kawasan & Usulan KKPRL',
+      desc: 'Menampilkan seluruh 5 pembagian zona pengelolaan kawasan Sukarame (17,31 Ha) beserta 4 komponen detail Usulan KKPRL LPRL Serang (3,19 Ha).',
+      activity: 'Klik poligon mana saja pada peta untuk detail luas (Ha)',
+      layers: ['inti', 'diving', 'snorkeling', 'lamun', 'umum', 'ponton', 'rehab_lamun_kkprl', 'rumpon', 'transplantasi', 'siteplan_kkprl']
+    },
     kkprl: {
       title: 'Usulan KKPRL LPRL Serang (3,19 Ha)',
-      desc: 'Area izin KKPRL yang dirasionalisasi dari sebelumnya 17,31 Ha menjadi 3,19 Ha agar tepat guna untuk ponton wisata apung, rehabilitasi padang lamun, dan transplantasi terumbu karang.',
-      activity: 'Aktivitas: Ponton Wisata, Karang & Lamun',
-      mapKey: 'kkprl'
+      desc: 'Menampilkan 4 blok rencana kegiatan KKPRL: Ponton Wisata, Rehabilitasi Lamun, Rumpon Apartemen Ikan, dan Transplantasi Karang.',
+      activity: 'Aktivitas: Ponton Wisata, Rumpon, Karang & Lamun',
+      layers: ['ponton', 'rehab_lamun_kkprl', 'rumpon', 'transplantasi', 'siteplan_kkprl']
     },
     diving: {
       title: 'Zona Wisata Scuba Diving (4,70 Ha)',
-      desc: 'Koridor wisata selam pada ekosistem terumbu karang dengan tutupan 54% (kategori baik) yang dikelola bersama operator selam dan kelompok masyarakat lokal.',
+      desc: 'Koridor wisata selam pada ekosistem terumbu karang dengan tutupan 54% (kategori baik) meliputi subzona CSC Rak dan Tabulate Garden.',
       activity: 'Aktivitas: Wisata Selam & Pemantauan Karang',
-      mapKey: 'karang'
+      layers: ['diving', 'transplantasi']
     },
     snorkeling: {
       title: 'Zona Wisata Snorkeling (4,62 Ha)',
-      desc: 'Zona wisata perairan dangkal yang aman bagi wisatawan umum sekaligus sarana edukasi konservasi terumbu karang.',
-      activity: 'Aktivitas: Snorkeling & Eduwisata Bahari',
-      mapKey: 'wisata'
+      desc: 'Zona wisata perairan dangkal meliputi area CSC Beton, Kebun Nemo, dan Ponton wisata yang aman bagi wisatawan umum.',
+      activity: 'Aktivitas: Snorkeling & Ponton Wisata Bahari',
+      layers: ['snorkeling', 'ponton']
     },
     umum: {
       title: 'Zona Pemanfaatan Umum (4,24 Ha)',
-      desc: 'Ruang berusaha dan aktivitas ekonomi warga meliputi tambat perahu wisata, bagan apung, rumpon, serta alur perikanan tangkap nelayan Sukarame.',
-      activity: 'Aktivitas: Tambat Boat, Bagan Apung & Perikanan',
-      mapKey: 'kkprl'
+      desc: 'Ruang berusaha dan aktivitas ekonomi warga meliputi area Rumpon Apartemen Ikan, tambat perahu wisata, bagan apung, serta alur tangkap nelayan Sukarame.',
+      activity: 'Aktivitas: Rumpon, Tambat Boat & Perikanan',
+      layers: ['umum', 'rumpon']
     },
     lamun: {
       title: 'Rehabilitasi Lamun & Zona Inti (3,75 Ha)',
-      desc: 'Terdiri atas Zona Rehabilitasi Padang Lamun (1,08 Ha) sebagai penyimpan karbon biru serta Zona Inti Perlindungan (2,67 Ha).',
+      desc: 'Terdiri atas Zona Rehabilitasi Padang Lamun (1,07 Ha + 0,81 Ha KKPRL) sebagai penyimpan karbon biru serta Zona Inti Perlindungan (2,68 Ha).',
       activity: 'Aktivitas: Perlindungan Lamun & Karbon Biru',
-      mapKey: 'lamun'
+      layers: ['lamun', 'inti', 'rehab_lamun_kkprl']
     }
   };
 
@@ -203,7 +447,16 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('zdTitle').textContent = z.title;
         document.getElementById('zdDesc').textContent = z.desc;
         document.getElementById('zdActivity').textContent = z.activity;
-        setMapView(z.mapKey);
+
+        if (map) {
+          Object.keys(layerGroups).forEach(k => {
+            if (z.layers.includes(k)) {
+              if (!map.hasLayer(layerGroups[k])) map.addLayer(layerGroups[k]);
+            } else {
+              if (map.hasLayer(layerGroups[k])) map.removeLayer(layerGroups[k]);
+            }
+          });
+        }
       }
     });
   });
@@ -249,31 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 6. Lightbox Perbesar Peta
-  const lightbox = document.getElementById('lightbox');
-  const lightboxImg = document.getElementById('lightboxImg');
-  const lightboxClose = document.getElementById('lightboxClose');
-  const openActiveMapZoom = document.getElementById('openActiveMapZoom');
-
-  function openLightbox(src) {
-    if (!lightbox || !lightboxImg) return;
-    lightboxImg.src = src;
-    lightbox.classList.add('active');
-  }
-
-  if (openActiveMapZoom && activeMapImg) {
-    openActiveMapZoom.addEventListener('click', () => openLightbox(activeMapImg.src));
-    activeMapImg.addEventListener('click', () => openLightbox(activeMapImg.src));
-  }
-
-  if (lightboxClose && lightbox) {
-    lightboxClose.addEventListener('click', () => lightbox.classList.remove('active'));
-    lightbox.addEventListener('click', e => {
-      if (e.target === lightbox) lightbox.classList.remove('active');
-    });
-  }
-
-  // 7. Formulir Kolaborasi -> Email Resmi (lprlserang@kkp.go.id) & WhatsApp Layanan (0813-1089-8655)
+  // 6. Formulir Kolaborasi -> Email Resmi (lprlserang@kkp.go.id) & WhatsApp Layanan (0813-1089-8655)
   const collabForm = document.getElementById('collabForm');
   const sendWaBtn = document.getElementById('sendWaBtn');
   const formFeedback = document.getElementById('formFeedback');

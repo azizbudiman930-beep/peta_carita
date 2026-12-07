@@ -7,6 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  >
   <link rel="stylesheet" href="main.css">
 </head>
 <body>
@@ -34,10 +39,10 @@
       <nav class="nav-links" id="navMenu">
         <a href="#tentang">Tentang Program</a>
         <a href="#roadmap">Roadmap 2018–2026</a>
-        <a href="#masterplan">Master Plan & Peta</a>
-        <a href="#dampak">Dampak & Data</a>
+        <a href="#masterplan">Master Plan &amp; Peta</a>
+        <a href="#dampak">Dampak &amp; Data</a>
         <a href="#dokumentasi">Dokumentasi</a>
-        <a href="#kolaborasi" class="nav-cta">Mitra & Kolaborasi</a>
+        <a href="#kolaborasi" class="nav-cta">Mitra &amp; Kolaborasi</a>
       </nav>
     </div>
   </header>
@@ -85,7 +90,7 @@
   <section class="section" id="tentang">
     <div class="container">
       <div class="section-intro">
-        <span class="eyebrow">Konsep & Cara Kerja Inovasi</span>
+        <span class="eyebrow">Konsep &amp; Cara Kerja Inovasi</span>
         <h2>Dari Konservasi Parsial Menuju Master Plan Kawasan Terpadu</h2>
         <p>Mengacu pada Pasal 56 PermenKP No. 28 Tahun 2021, PETA CARITA menyelaraskan kepastian legalitas ruang laut, perlindungan karbon biru, serta peluang investasi masyarakat pesisir Desa Sukarame.</p>
       </div>
@@ -93,7 +98,7 @@
       <div class="process-strip">
         <div class="process-node">
           <span class="node-num">01</span>
-          <h3>Identifikasi & Pemetaan</h3>
+          <h3>Identifikasi &amp; Pemetaan</h3>
           <p>Inventarisasi aktor pengelola lokal, sebaran karang (±54%), padang lamun, dan aktivitas ekonomi pesisir.</p>
         </div>
         <div class="process-node">
@@ -161,7 +166,7 @@
       <article class="roadmap-panel">
         <div class="rm-top">
           <span class="rm-tag" id="rmYear">Tahun 2018</span>
-          <span class="rm-subtitle" id="rmPhase">Fase Inisiasi & Pemetaan Awal</span>
+          <span class="rm-subtitle" id="rmPhase">Fase Inisiasi &amp; Pemetaan Awal</span>
         </div>
         <h3 id="rmTitle">Identifikasi Kelompok Masyarakat Pesisir Sukarame</h3>
         <p class="rm-description" id="rmDesc">Pemetaan awal potensi sumber daya pesisir dan identifikasi kelompok masyarakat penggerak konservasi serta pelaku wisata bahari di Desa Sukarame, Kecamatan Carita sebagai fondasi pengelolaan partisipatif.</p>
@@ -171,56 +176,55 @@
             <p id="rmFocus">Inventarisasi potensi ekosistem karang, lamun, dan kelembagaan lokal.</p>
           </div>
           <div class="rm-meta-item">
-            <span class="meta-label">Aktor & Mitra Terlibat</span>
+            <span class="meta-label">Aktor &amp; Mitra Terlibat</span>
             <p id="rmActor">LPRL/LPSPL Serang, Kelompok Masyarakat Sukarame, SMPN 3 Carita, SMA Almizan.</p>
           </div>
           <div class="rm-meta-item">
             <span class="meta-label">Capaian Utama</span>
-            <p id="rmOutput">Terpetakannya aktor pengelola lokal & penanaman awal 160 bibit karang.</p>
+            <p id="rmOutput">Terpetakannya aktor pengelola lokal &amp; penanaman awal 160 bibit karang.</p>
           </div>
         </div>
       </article>
     </div>
   </section>
 
-  <!-- Bagian 3: Master Plan & Peta Zonasi -->
+  <!-- Bagian 3: Master Plan & Peta Zonasi Interaktif -->
   <section class="section" id="masterplan">
     <div class="container">
       <div class="section-intro">
-        <span class="eyebrow">Tata Ruang & Zonasi</span>
-        <h2>Master Plan Kawasan & Peta Ekosistem Sukarame</h2>
-        <p>Tinjau pembagian zona pemanfaatan ruang laut serta peta sebaran terumbu karang dan padang lamun di perairan Desa Sukarame.</p>
-      </div>
-
-      <div class="map-controls" id="mapSwitchTabs">
-        <button type="button" class="map-pill active" data-map="ilustrasi">Ilustrasi Optimalisasi Ruang</button>
-        <button type="button" class="map-pill" data-map="kkprl">Wilayah Perencanaan & KKPRL</button>
-        <button type="button" class="map-pill" data-map="wisata">Zonasi Wisata (1:5.000)</button>
-        <button type="button" class="map-pill" data-map="karang">Ekosistem Terumbu Karang</button>
-        <button type="button" class="map-pill" data-map="lamun">Ekosistem Padang Lamun</button>
+        <span class="eyebrow">Tata Ruang &amp; Zonasi</span>
+        <h2>Master Plan Kawasan &amp; Peta Zonasi Sukarame</h2>
+        <p>Eksplorasi poligon pembagian zona ruang laut, wilayah perencanaan zonasi kawasan, dan usulan KKPRL (3,19 Ha) di perairan Desa Sukarame. Klik poligon di peta atau pilih zona di samping.</p>
       </div>
 
       <div class="masterplan-layout">
         <div class="map-canvas">
           <div class="map-frame">
-            <img id="activeMapImg" src="https://drive.google.com/thumbnail?id=12iy6aUthdPmXYDzCrvEdaALjzvdaXRO0&sz=w1600" alt="Visualisasi Master Plan PETA CARITA">
-            <button type="button" class="btn-zoom" id="openActiveMapZoom">Perbesar Peta</button>
+            <div id="interactiveMap"></div>
           </div>
-          <p class="map-caption" id="activeMapCaption">
-            <strong>Visualisasi Optimalisasi Ruang Laut dalam PETA CARITA:</strong> Integrasi perikanan tangkap (bagan apung, rumpon), wisata bahari (ponton wisata, snorkeling), perlindungan terumbu karang (54% kategori baik), perikanan budidaya, dan pelestarian lamun.
+          <p class="map-caption">
+            <strong>Peta Spasial Terpadu PETA CARITA:</strong> Gunakan kontrol layer di pojok kanan atas peta untuk menampilkan/menyembunyikan zona kawasan, wilayah perencanaan zonasi, dan usulan KKPRL LPRL Serang (3,19 Ha), atau ganti basemap Citra Satelit / Peta Jalan.
           </p>
         </div>
 
         <aside class="zone-sidebar">
           <h3>Alokasi Zonasi Ruang</h3>
-          <p class="sidebar-hint">Pilih zona untuk melihat peruntukan dan membuka peta terkait:</p>
+          <p class="sidebar-hint">Pilih zona untuk memfilter atau menyorot area di peta:</p>
 
           <div class="zone-list" id="zoneButtons">
-            <button type="button" class="zone-item active" data-zone="kkprl">
+            <button type="button" class="zone-item active" data-zone="all">
               <span class="swatch navy"></span>
               <div>
+                <strong>Semua Zona &amp; Wilayah Perencanaan</strong>
+                <span>Seluruh zonasi kawasan &amp; KKPRL</span>
+              </div>
+            </button>
+
+            <button type="button" class="zone-item" data-zone="kkprl">
+              <span class="swatch cyan"></span>
+              <div>
                 <strong>Usulan KKPRL LPRL Serang (3,19 Ha)</strong>
-                <span>Rasionalisasi dari 17,31 Ha</span>
+                <span>Ponton, Lamun, Rumpon &amp; Karang</span>
               </div>
             </button>
 
@@ -236,7 +240,7 @@
               <span class="swatch gold"></span>
               <div>
                 <strong>Zona Wisata Snorkeling (4,62 Ha)</strong>
-                <span>Wisata perairan dangkal & edukasi</span>
+                <span>Wisata perairan dangkal &amp; edukasi</span>
               </div>
             </button>
 
@@ -244,23 +248,31 @@
               <span class="swatch orange"></span>
               <div>
                 <strong>Zona Pemanfaatan Umum (4,24 Ha)</strong>
-                <span>Tambat boat, bagan apung & alur tangkap</span>
+                <span>Tambat boat, bagan apung &amp; perikanan</span>
               </div>
             </button>
 
             <button type="button" class="zone-item" data-zone="lamun">
               <span class="swatch green"></span>
               <div>
-                <strong>Rehabilitasi Lamun & Inti (3,75 Ha)</strong>
-                <span>Lamun 1,08 Ha + Zona Inti 2,67 Ha</span>
+                <strong>Rehabilitasi Lamun &amp; Zona Inti</strong>
+                <span>Padang lamun &amp; zona inti (2,68 Ha)</span>
+              </div>
+            </button>
+
+            <button type="button" class="zone-item" data-zone="rumpon">
+              <span class="swatch purple"></span>
+              <div>
+                <strong>KKPRL Rumpon Apartemen Ikan</strong>
+                <span>Rumpon &amp; rumah ikan perairan</span>
               </div>
             </button>
           </div>
 
           <div class="zone-summary">
-            <h4 id="zdTitle">Usulan KKPRL LPRL Serang (3,19 Ha)</h4>
-            <p id="zdDesc">Area izin KKPRL yang dirasionalisasi dari sebelumnya 17,31 Ha menjadi 3,19 Ha agar tepat guna untuk ponton wisata apung, rehabilitasi padang lamun, dan transplantasi terumbu karang.</p>
-            <span class="zone-activity" id="zdActivity">Aktivitas: Ponton Wisata, Karang & Lamun</span>
+            <h4 id="zdTitle">Seluruh Zonasi Kawasan &amp; Usulan KKPRL</h4>
+            <p id="zdDesc">Menampilkan seluruh pembagian zona pengelolaan kawasan Sukarame beserta komponen Usulan KKPRL LPRL Serang (3,19 Ha) sesuai revisi.</p>
+            <span class="zone-activity" id="zdActivity">Klik poligon mana saja pada peta untuk detail luas (Ha)</span>
           </div>
         </aside>
       </div>
@@ -271,8 +283,8 @@
   <section class="section surface-alt" id="dampak">
     <div class="container">
       <div class="section-intro">
-        <span class="eyebrow">Valuasi & Kolaborasi</span>
-        <h2>Nilai Manfaat Jasa Ekosistem & Rehabilitasi Karang</h2>
+        <span class="eyebrow">Valuasi &amp; Kolaborasi</span>
+        <h2>Nilai Manfaat Jasa Ekosistem &amp; Rehabilitasi Karang</h2>
         <p>Estimasi nilai ekonomi jasa ekosistem perairan Desa Sukarame sebesar Rp 3,51 Miliar/tahun serta konsolidasi penanaman 3.195 bibit karang.</p>
       </div>
 
@@ -302,7 +314,7 @@
 
             <div class="sector-row interactive-bar" data-sector="wisata">
               <div class="sector-label">
-                <span>Wisata Bahari & Ekowisata (3%)</span>
+                <span>Wisata Bahari &amp; Ekowisata (3%)</span>
                 <strong>Rp 103,6 Juta / thn</strong>
               </div>
               <div class="progress-bg"><div class="progress-bar gold" style="width: 6%;"></div></div>
@@ -320,9 +332,9 @@
             <h3>Transplantasi Karang (2018–2025)</h3>
             <select id="partnerFilter" class="clean-select" aria-label="Filter Mitra">
               <option value="all">Semua Mitra (3.195 Bibit)</option>
-              <option value="pemerintah">Pemerintah (KKP & DKP)</option>
+              <option value="pemerintah">Pemerintah (KKP &amp; DKP)</option>
               <option value="bumn">BUMN / CSR Swasta</option>
-              <option value="pendidikan">Pendidikan & Lembaga</option>
+              <option value="pendidikan">Pendidikan &amp; Lembaga</option>
             </select>
           </div>
 
@@ -368,9 +380,9 @@
                   <td><strong>200 bibit</strong></td>
                 </tr>
                 <tr data-cat="pendidikan">
-                  <td>SMPN 3 Carita & SMA Almizan</td>
+                  <td>SMPN 3 Carita &amp; SMA Almizan</td>
                   <td>Pendidikan</td>
-                  <td>2018 & 2022</td>
+                  <td>2018 &amp; 2022</td>
                   <td><strong>145 bibit</strong></td>
                 </tr>
                 <tr data-cat="pendidikan">
@@ -392,12 +404,11 @@
     <div class="container">
       <div class="section-intro">
         <span class="eyebrow">Dokumentasi Audio Visual</span>
-        <h2>Monev CSC Sukarame & Profil Desa Wisata Sukarame</h2>
+        <h2>Monev CSC Sukarame &amp; Profil Desa Wisata Sukarame</h2>
         <p>Rekaman pemantauan ekosistem Coral Stock Center (CSC) oleh LPRL Serang serta profil potensi ekowisata bahari dan masyarakat Desa Wisata Sukarame, Carita.</p>
       </div>
 
       <div class="video-grid">
-        <!-- Video 1: Monev CSC Sukarame (Google Drive) -->
         <article class="video-card">
           <div class="video-embed">
             <iframe
@@ -414,7 +425,6 @@
           </div>
         </article>
 
-        <!-- Video 2: Profil Desa Wisata Sukarame (YouTube) -->
         <article class="video-card">
           <div class="video-embed">
             <iframe
@@ -435,18 +445,12 @@
     </div>
   </section>
 
-  <!-- Lightbox Modal untuk Perbesar Peta -->
-  <div class="lightbox" id="lightbox">
-    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Tutup">&times;</button>
-    <img class="lightbox-img" id="lightboxImg" src="" alt="Pratinjau Peta">
-  </div>
-
   <!-- Bagian 6: Sinergi Multipihak & Formulir Kolaborasi -->
   <section class="section cta-section" id="kolaborasi">
     <div class="container cta-grid">
       <div class="cta-content">
         <div>
-          <span class="eyebrow light">Kemitraan & Kolaborasi Multipihak</span>
+          <span class="eyebrow light">Kemitraan &amp; Kolaborasi Multipihak</span>
           <h2>Sinergi Implementasi Master Plan PETA CARITA</h2>
           <p class="cta-lead">Loka Penataan Ruang Laut Serang membuka ruang kolaborasi bagi Pemerintah Daerah, Akademisi, Pelaku Usaha/BUMN, dan Kelompok Masyarakat dalam pengembangan kawasan Sukarame:</p>
 
@@ -470,7 +474,7 @@
             <div class="agenda-card">
               <span class="agenda-badge">03</span>
               <div>
-                <strong>FGD CSR & Investasi Berusaha</strong>
+                <strong>FGD CSR &amp; Investasi Berusaha</strong>
                 <p>Pertemuan multipihak bersama DKP Banten, Dispar, IPB University, dunia usaha/BUMN, dan kelompok pengelola lokal.</p>
               </div>
             </div>
@@ -478,16 +482,15 @@
             <div class="agenda-card">
               <span class="agenda-badge">04</span>
               <div>
-                <strong>Pengembangan Sistem Informasi & Replikasi</strong>
+                <strong>Pengembangan Sistem Informasi &amp; Replikasi</strong>
                 <p>Penguatan portal PETA CARITA sebagai model percontohan penataan ruang laut partisipatif berbasis masyarakat.</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Informasi Kontak Resmi LPRL Serang & Konservasi Sukarame -->
         <div class="official-contact-box">
-          <span class="contact-box-title">Kanal Komunikasi Resmi LPRL Serang & Kawasan</span>
+          <span class="contact-box-title">Kanal Komunikasi Resmi LPRL Serang &amp; Kawasan</span>
           <div class="contact-links-grid">
             <a href="mailto:lprlserang@kkp.go.id" class="contact-pill">
               <span class="cp-label">Email Resmi</span>
@@ -510,7 +513,7 @@
       </div>
 
       <div class="form-card">
-        <h3>Formulir Minat Kolaborasi & FGD</h3>
+        <h3>Formulir Minat Kolaborasi &amp; FGD</h3>
         <p class="form-sub">Data pengajuan akan langsung disiapkan ke email resmi <strong>lprlserang@kkp.go.id</strong> untuk tindak lanjut tim LPRL Serang.</p>
         <form id="collabForm">
           <div class="field">
@@ -534,10 +537,10 @@
           <div class="field">
             <label for="bidang">Skema Sinergi</label>
             <select id="bidang">
-              <option value="FGD & Investasi Wisata Berbasis Masyarakat">FGD & Investasi Wisata Berbasis Masyarakat</option>
-              <option value="Program CSR Rehabilitasi Terumbu Karang & Lamun">Program CSR Rehabilitasi Terumbu Karang & Lamun</option>
-              <option value="Riset & Pendampingan Akademik (Karbon Biru)">Riset & Pendampingan Akademik (Karbon Biru)</option>
-              <option value="Sinergi Kebijakan & Tata Ruang Daerah">Sinergi Kebijakan & Tata Ruang Daerah</option>
+              <option value="FGD & Investasi Wisata Berbasis Masyarakat">FGD &amp; Investasi Wisata Berbasis Masyarakat</option>
+              <option value="Program CSR Rehabilitasi Terumbu Karang & Lamun">Program CSR Rehabilitasi Terumbu Karang &amp; Lamun</option>
+              <option value="Riset & Pendampingan Akademik (Karbon Biru)">Riset &amp; Pendampingan Akademik (Karbon Biru)</option>
+              <option value="Sinergi Kebijakan & Tata Ruang Daerah">Sinergi Kebijakan &amp; Tata Ruang Daerah</option>
             </select>
           </div>
           <div class="field">
@@ -574,6 +577,10 @@
     </div>
   </footer>
 
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
   <script src="script.js"></script>
 </body>
 </html>
