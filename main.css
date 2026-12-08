@@ -8,6 +8,8 @@
   --orange: #ea580c;
   --cyan: #06b6d4;
   --purple: #8b5cf6;
+  --red: #ef4444;
+  --pink: #ec4899;
 
   --ink: #0f172a;
   --muted: #475569;
@@ -109,15 +111,17 @@ img {
   height: 46px !important;
   max-height: 46px !important;
   width: auto !important;
-  max-width: 140px !important;
+  max-width: 150px !important;
   object-fit: contain;
   display: block;
 }
 
+/* Logo DJPRL diperbesar agar seimbang dengan Logo KKP */
 .brand-logos img.secondary,
 .logo-img.secondary {
-  height: 42px !important;
-  max-height: 42px !important;
+  height: 50px !important;
+  max-height: 50px !important;
+  max-width: 170px !important;
 }
 
 .brand-copy {
@@ -629,6 +633,103 @@ img {
   border-top: 1px solid var(--line);
 }
 
+/* Tombol Centang Semua / Hapus Semua di Kontrol Layer Leaflet */
+.leaflet-control-layers {
+  border-radius: 10px !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14) !important;
+  padding: 10px 12px !important;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11.5px;
+}
+
+.layer-bulk-actions {
+  display: flex;
+  gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.layer-bulk-actions button {
+  flex: 1;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: var(--navy);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.layer-bulk-actions button:hover {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+}
+
+/* Legenda Custom Collapsible (Desktop & Mobile) */
+.custom-legend {
+  background: rgba(255, 255, 255, 0.96);
+  padding: 9px 12px;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 245px;
+}
+
+.legend-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--navy);
+  cursor: pointer;
+  user-select: none;
+}
+
+.legend-icon {
+  font-size: 10px;
+  transition: transform 0.2s ease;
+}
+
+.legend-body {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-swatch {
+  width: 11px;
+  height: 11px;
+  border: 1px solid #475569;
+  display: inline-block;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.custom-legend.collapsed .legend-body {
+  display: none;
+}
+
+.custom-legend.collapsed .legend-icon {
+  transform: rotate(-90deg);
+}
+
+/* Sidebar Alokasi Zonasi */
 .zone-sidebar {
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -703,6 +804,8 @@ img {
 .swatch.orange { background: var(--orange); }
 .swatch.green { background: var(--green); }
 .swatch.purple { background: var(--purple); }
+.swatch.red { background: var(--red); }
+.swatch.pink { background: var(--pink); }
 
 .zone-summary {
   padding: 15px;
@@ -1274,16 +1377,39 @@ img {
 
   .brand-logos {
     padding: 6px 12px;
+    gap: 8px;
   }
 
   .brand-logos img,
   .logo-img {
+    height: 34px !important;
+    max-height: 34px !important;
+  }
+
+  .brand-logos img.secondary,
+  .logo-img.secondary {
     height: 36px !important;
     max-height: 36px !important;
   }
 
-  .brand-logos img.secondary {
-    display: none;
+  /* Legenda di HP otomatis ramping & bisa di-scroll saat dibuka */
+  .custom-legend {
+    max-width: 185px;
+    padding: 7px 10px;
+    font-size: 10.5px;
+  }
+
+  .legend-body {
+    max-height: 130px;
+    overflow-y: auto;
+  }
+
+  /* Filter layer di HP dibatasi tinggi & lebarnya */
+  .leaflet-control-layers {
+    max-width: 215px;
+    max-height: 195px;
+    overflow-y: auto;
+    font-size: 10.5px;
   }
 
   .metrics-grid,
