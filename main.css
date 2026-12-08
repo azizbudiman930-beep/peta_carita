@@ -279,7 +279,8 @@ img {
 }
 
 .btn-solid,
-.btn-outline {
+.btn-outline,
+.btn-accent {
   text-decoration: none;
   padding: 14px 28px;
   border-radius: 8px;
@@ -304,6 +305,18 @@ img {
 
 .btn-outline:hover {
   background: rgba(255, 255, 255, 0.12);
+}
+
+.btn-accent {
+  background: #ffffff;
+  color: var(--navy-deep);
+  border: 1.5px solid #ffffff;
+}
+
+.btn-accent:hover {
+  background: var(--blue-soft);
+  border-color: var(--blue-soft);
+  color: var(--navy);
 }
 
 .hero-metrics-bar {
@@ -1432,3 +1445,6 @@ img {
     text-align: left;
   }
 }
+```[cite: 23]
+
+Pastikan nama file CSS yang dipanggil di tag `<link rel="stylesheet" href="...">` pada HTML sama persis dengan nama file CSS yang kamu simpan (`main.css` atau `main_2.css`)[cite: 22, 23].
