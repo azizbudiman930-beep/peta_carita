@@ -130,24 +130,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const x = Number(coords[0]);
     const y = Number(coords[1]);
 
-    // 1. Jika sudah WGS84 Derajat Desimal (contoh: [105.83262, -6.296642])
     if (Math.abs(x) <= 180 && Math.abs(y) <= 90) {
       return L.latLng(y, x);
     }
 
     if (typeof proj4 !== 'undefined') {
-      // 2. Jika UTM Zone 48S / EPSG:32748 (X sekitar 592000, Y sekitar 9304000)
       if (x > 100000 && x < 1000000 && y > 8000000 && y < 10000000) {
         const [lon, lat] = proj4('EPSG:32748', 'EPSG:4326', [x, y]);
         return L.latLng(lat, lon);
       }
 
-      // 3. Jika World Cylindrical Equal Area / ESRI:54034 (X sekitar 11781000, Y sekitar -694800)
       const [lon, lat] = proj4('ESRI:54034', 'EPSG:4326', [x, y]);
       return L.latLng(lat, lon);
     }
 
-    // Fallback manual ESRI:54034 jika CDN proj4 gagal dimuat
     const R = 6378137.0;
     const lon = (x / R) * (180 / Math.PI);
     const lat = Math.asin(Math.max(-1, Math.min(1, y / R))) * (180 / Math.PI);
@@ -270,7 +266,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Memuat dan mendistribusikan zona dari zona_full_detail.json ke masing-masing layer grup
     async function muatZonaFullDetail(paths) {
       const geoData = await fetchFirstAvailable(paths);
       if (!geoData || !Array.isArray(geoData.features)) return;
@@ -378,7 +373,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     })();
 
-    // Kontrol Layer di Pojok Kanan Atas
     const layerControl = L.control.layers(
       {
         'Citra Satelit (Esri)': esriSatelit,
@@ -425,7 +419,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Legenda Peta Responsif
     const legend = L.control({ position: 'bottomleft' });
     legend.onAdd = () => {
       const div = L.DomUtil.create('div', 'info legend custom-legend');
@@ -596,7 +589,117 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 8. Formulir Kolaborasi -> Email Resmi & WhatsApp Layanan
+  // 8. Slide Mandiri untuk Sub-Kartu Dokumentasi (Jumlah Foto Otomatis Mengikuti Tiap Folder)
+  const makeDriveThumb = id => `https://drive.google.com/thumbnail?id=${id}&sz=w900`;
+
+  const subSlidesByFolder = {
+    'Ekosistem & Rehabilitasi Karang': [
+      '1ZFApru9XJtifh9uMFMJi-SweO8hXmvrE',
+      '1EoFmFukN105yj8cMnQO7w9bGnqpTJtsO',
+      '1dPTlz2bzaCXyeLwilvvBFzkdH_AfOmZw',
+      '1Z8UQizEPKmuV4dqDeHokjgun7BsSBQvt',
+      '1cKIX1yqty0-Iag4uvSOTnFg1HJsQl0al',
+      '1RGqG1uBAqIQ52cxIRc_x56uqXqtbP39o',
+      '1_X-i4HUBqEAPlaH1rEcvwjSnOp3xkI4U',
+      '1sXqZ2Tx6BUAS4YSBMlVH3BlmKVjC2CUV',
+      '1ZKPfxjw7il1LsC31Y8yeBRFMsCM63-aJ',
+      '1Gd6eqrO_wUYN6i6sooAzm-AjZKF7GttZ',
+      '1YOptvWt3NJm6yLsGsCS9G_Ojs3JQHD3a',
+      '1AvBVyL7drATsXRvF2A34gAoVYJdo6vG-',
+      '1U4QN3duvP8K2rX9Lpn_1Wjg68SBGUyeX',
+      '1dt2wDKDzoAr7dHSC_ug6gHgIBfuZ4e6f',
+      '1GOWqtU3hS8OEqqWDQl2BYYZ2BGHiHWM5'
+    ],
+    'Aksi Lapangan & Masyarakat': [
+      '1UXGLgkwNT_xmpw8XcCED1nXq_mMlu_ii',
+      '1DzDU3eOdp77FFjwf2CfqKM1-nYdpTKHD',
+      '1tv0XqNUptQLvgbiDFC7tdwBKLeOxcr1-',
+      '111Jag_bJ4gTewgk9CMg_kHV7CTDUVqNK',
+      '145FtCcUGXNcm5sMH9AMnH8GXC_tiY6kE',
+      '1QRGOG-wakeCZEJzTyFDbn3bpX8j94kjw',
+      '1Oavp0t0GNCLbCO_dBygLIJHv9xdW9wAJ',
+      '1vg7z1_jjtR2hjYajV5ypMeK_Xu6wvddy',
+      '1aYhAoAnJJIZdOjFJgMeXsRJdJIegD6Zz',
+      '1PsoDR6R7OS_nFcFmdSqyg_xC3ALPjqRf',
+      '16AfiTkOp1iq5oV3A5eJRqvWozbSIm13-',
+      '15D-alcYIEXYO2_LIpMlKQYY6Rjgkzw2H',
+      '1FV1F9K4OGBgyaQ70nNUq9lslNtxswuMj',
+      '1dGxbHCGFdtBLz8SNwWlQ5phpZilFpDZ9'
+    ],
+    'Rapat, FGD & Sosialisasi': [
+      '1LD9EkteJrkRJozbS8JWSuYCij34Gy2-J',
+      '1Llpktv9xh1vZxz5lJ4qSoffUFaLa8kJL',
+      '14h0pQMwNFRCKpiMCzD6Qh0Cws9_nmBAO',
+      '14vXtO0Gr-FzKYdwlpocv31P-roU4wPIN',
+      '1oMFHF3cF98M3EdBZUNuEUAKp5LIdMRYU',
+      '16GdknaU-bTvfA6OCwoAAeONzOR4ov7bI',
+      '1y_WEQPrIzuEM-tyrOzGP3KJiP3_XxRm9',
+      '1wCXbYhHTyLaw35RLoR1HUjxxnLbLaHhU',
+      '1kmN5bSraPsAHZsYq28UuyiE9xbWdq9Yi',
+      '12J1eq-zVHo4q3Md6UM4BJVIKVqW1aavh',
+      '1N_V5keOryUl4WIlHwedNagv071tXAl0_',
+      '1pMRYxfOd3CgtCKjNzwhyrns11nfvgGvq',
+      '1uSsJW3eK0NRzox6HWmF2a732Ueuv91aY',
+      '1tR8h6U7B-YlC7tt9l7ymbvGFkwKBfs2L',
+      '10tOz7rJiOU5Oh04Oil9fyxiaXCJx9lhr',
+      '1ga0g6Rv6FYZK3UICedMoHuls7OKvrSsj'
+    ]
+  };
+
+  const folderOrder = [
+    'Ekosistem & Rehabilitasi Karang',
+    'Aksi Lapangan & Masyarakat',
+    'Rapat, FGD & Sosialisasi'
+  ];
+
+  const subSlidesData = folderOrder.map(folderName =>
+    (subSlidesByFolder[folderName] || []).map((id, i, arr) => ({
+      src: makeDriveThumb(id),
+      alt: `${folderName} (${i + 1} dari ${arr.length})`
+    }))
+  );
+
+  document.querySelectorAll('.sub-gallery-card').forEach((card, subIdx) => {
+    const photos = subSlidesData[subIdx] || [];
+    if (!photos.length) return;
+
+    let idx = 0;
+    const imgEl = card.querySelector('.sub-photo-frame img');
+    const badgeEl = card.querySelector('.sub-badge');
+    const prevBtn = card.querySelector('.sub-nav.prev');
+    const nextBtn = card.querySelector('.sub-nav.next');
+    const dotsContainer = card.querySelector('.sub-dots');
+
+    let dots = [];
+    if (dotsContainer) {
+      dotsContainer.innerHTML = photos
+        .map((_, i) => `<button type="button" class="sub-dot${i === 0 ? ' active' : ''}" data-slide="${i}" aria-label="Slide ${i + 1}"></button>`)
+        .join('');
+      dots = dotsContainer.querySelectorAll('.sub-dot');
+    }
+
+    function renderSubSlide(newIdx) {
+      idx = (newIdx + photos.length) % photos.length;
+      if (imgEl) {
+        imgEl.src = photos[idx].src;
+        imgEl.alt = photos[idx].alt;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = `${idx + 1} / ${photos.length}`;
+      }
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+
+    renderSubSlide(0);
+
+    if (prevBtn) prevBtn.addEventListener('click', () => renderSubSlide(idx - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => renderSubSlide(idx + 1));
+    dots.forEach(d => {
+      d.addEventListener('click', () => renderSubSlide(Number(d.dataset.slide)));
+    });
+  });
+
+  // 9. Formulir Kolaborasi -> Email Resmi & WhatsApp Layanan
   const collabForm = document.getElementById('collabForm');
   const sendWaBtn = document.getElementById('sendWaBtn');
   const formFeedback = document.getElementById('formFeedback');
