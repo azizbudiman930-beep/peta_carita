@@ -210,7 +210,7 @@ img {
 }
 
 /* =========================================
-   2. HERO EDITORIAL
+   2. HERO EDITORIAL & TOMBOL CTA SERAGAM
    ========================================= */
 .hero {
   position: relative;
@@ -275,6 +275,7 @@ img {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: 14px;
 }
 
@@ -282,41 +283,26 @@ img {
 .btn-outline,
 .btn-accent {
   text-decoration: none;
-  padding: 14px 28px;
+  padding: 14px 26px;
   border-radius: 8px;
   font-weight: 700;
   font-size: 0.95rem;
-  transition: all 0.2s;
-}
-
-.btn-solid {
   background: var(--gold);
   color: var(--navy-deep);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(234, 179, 8, 0.28);
+  transition: all 0.2s ease;
+  text-align: center;
 }
 
-.btn-solid:hover {
-  background: #facc15;
-}
-
-.btn-outline {
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  color: #ffffff;
-}
-
-.btn-outline:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.btn-accent {
-  background: #ffffff;
-  color: var(--navy-deep);
-  border: 1.5px solid #ffffff;
-}
-
+.btn-solid:hover,
+.btn-outline:hover,
 .btn-accent:hover {
-  background: var(--blue-soft);
-  border-color: var(--blue-soft);
-  color: var(--navy);
+  background: #facc15;
+  border-color: #facc15;
+  color: var(--navy-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(234, 179, 8, 0.36);
 }
 
 .hero-metrics-bar {
@@ -1405,6 +1391,21 @@ img {
     max-height: 36px !important;
   }
 
+  /* 3 Tombol Hero Bersusun ke Bawah di HP */
+  .hero-cta-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-cta-row .btn-solid,
+  .hero-cta-row .btn-outline,
+  .hero-cta-row .btn-accent {
+    width: 100%;
+    max-width: 330px;
+    padding: 13px 20px;
+  }
+
   /* Legenda di HP otomatis ramping & bisa di-scroll saat dibuka */
   .custom-legend {
     max-width: 185px;
@@ -1445,6 +1446,3 @@ img {
     text-align: left;
   }
 }
-```[cite: 23]
-
-Pastikan nama file CSS yang dipanggil di tag `<link rel="stylesheet" href="...">` pada HTML sama persis dengan nama file CSS yang kamu simpan (`main.css` atau `main_2.css`)[cite: 22, 23].
